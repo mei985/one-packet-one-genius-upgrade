@@ -30,10 +30,30 @@ def main() -> int:
         print(f"error: output dir does not exist: {out_dir}", file=sys.stderr)
         return 1
 
+    # Hardening: the entry must be a single sentence of 1-180 chars.
+    text = SENTENCE.strip()
+    if not text:
+        print("error: sentence is empty after stripping", file=sys.stderr)
+        return 1
+    if len(text) > 180:
+        print(
+            f"error: sentence is {len(text)} chars, over the 180-char limit",
+            file=sys.stderr,
+        )
+        return 1
+
     path = os.path.join(out_dir, "entry.txt")
     with open(path, "w", encoding="utf-8", newline="") as f:
         f.write(SENTENCE)
     os.chmod(path, 0o644)
+
+    # Verify the write: read back and confirm the file holds exactly
+    # the sentence we intended, nothing more and nothing less.
+    with open(path, "r", encoding="utf-8") as f:
+        written = f.read()
+    if written != SENTENCE:
+        print("error: entry.txt content does not match the sentence", file=sys.stderr)
+        return 1
 
     print(f"wrote {path} ({len(SENTENCE)} chars):")
     print(SENTENCE)
